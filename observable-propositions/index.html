@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관측 가능한 명제로 바꾸기</title>
+<meta name="description" content="어떤 결과가 나와도 안 틀리는 양방향 옵션 문장을, 관측 가능한 명제와 판정일로 바꾸고 나중에 채점하는 예제">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--ink:#1b1d22;--mute:#5f636d;--line:#dddad2;--panel:#f1efe9;--accent:#1f5fbf;--warm:#b4441c;--good:#2a7a4b;--mark:#fff1c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121317;--ink:#e9e9ec;--mute:#a1a4ad;--line:#2e3038;--panel:#1b1d23;--accent:#6ea2ff;--warm:#ff8a5c;--good:#5fc48a;--mark:#4a3f12}}
+:root[data-theme="dark"]{--bg:#121317;--ink:#e9e9ec;--mute:#a1a4ad;--line:#2e3038;--panel:#1b1d23;--accent:#6ea2ff;--warm:#ff8a5c;--good:#5fc48a;--mark:#4a3f12}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+main{max-width:860px;margin:0 auto;padding:40px 16px 64px}
+.kicker{font:600 13px/1.4 "IBM Plex Mono",monospace;color:var(--accent);letter-spacing:.04em}
+h1{font-size:clamp(24px,4.6vw,36px);line-height:1.3;margin:10px 0 12px;font-weight:900}
+.sub{color:var(--mute);margin:0 0 6px}
+.note{font-size:13px;color:var(--mute)}
+h2{font-size:22px;margin:56px 0 16px;padding-top:20px;border-top:2px solid var(--ink)}
+h2 .n{font-family:"IBM Plex Mono",monospace;color:var(--accent);margin-right:8px}
+h3{font-size:18px;margin:36px 0 10px}
+h3 .step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font:600 14px "IBM Plex Mono",monospace;margin-right:8px;vertical-align:2px}
+ul{padding-left:20px;margin:8px 0}
+li{margin:4px 0}
+.formula{background:var(--panel);border-left:4px solid var(--accent);padding:14px 18px;margin:16px 0;font-weight:700}
+.formula b{color:var(--accent)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;margin:0}
+.flow li::before{content:counter(f) ". ";font-family:"IBM Plex Mono",monospace;color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0;background:var(--bg)}
+.card h4{margin:0 0 6px;font-size:16px}
+.quote{border:1px dashed var(--warm);border-radius:10px;padding:16px 18px;margin:16px 0;background:color-mix(in srgb,var(--warm) 6%,transparent)}
+.quote .lab{font:600 12px "IBM Plex Mono",monospace;color:var(--warm);display:block;margin-bottom:6px}
+.quote.good{border:1px solid var(--good);background:color-mix(in srgb,var(--good) 7%,transparent)}
+.quote.good .lab{color:var(--good)}
+.verdict{display:inline-block;font:600 12px "IBM Plex Mono",monospace;padding:2px 8px;border-radius:4px;background:var(--warm);color:#fff}
+.tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.ash{color:var(--accent);font-weight:700}
+.mkt{color:var(--warm);font-weight:700}
+.clash{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:14px 0}
+.clash div{background:var(--panel);border-radius:10px;padding:14px;text-align:center}
+.clash strong{display:block;font:600 22px "IBM Plex Mono",monospace}
+.clash .vs{background:none;font-weight:900;color:var(--mute)}
+.matrix{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;margin:14px 0;font-size:14px}
+.matrix > div{border-radius:8px;padding:12px}
+.matrix .h{background:none;font-weight:700;color:var(--mute);padding:6px}
+.matrix .c{border:1px solid var(--line)}
+.matrix .c b{display:block;font-size:15px;margin-bottom:4px}
+.matrix .a{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:var(--accent)}
+.matrix .m{background:color-mix(in srgb,var(--warm) 12%,transparent);border-color:var(--warm)}
+mark{background:var(--mark);color:inherit;padding:0 2px}
+.brier{font-family:"IBM Plex Mono",monospace;background:var(--panel);padding:12px 16px;border-radius:8px;margin:10px 0;font-size:14px}
+.checklist{list-style:none;padding:0}
+.checklist li{padding:8px 0 8px 32px;border-bottom:1px solid var(--line);position:relative}
+.checklist li::before{content:"";position:absolute;left:4px;top:12px;width:16px;height:16px;border:2px solid var(--accent);border-radius:4px}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+a{color:var(--accent)}
+@media (max-width:600px){
+  .clash{grid-template-columns:1fr}
+  .matrix{grid-template-columns:1fr}
+  .matrix .h:first-child{display:none}
+  .matrix .h{padding:10px 0 0}
+}
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">리서치 피드백 예제 1 · 2026-11-30 · <a href="../">← 목록</a></p>
+<h1>어떤 결과가 나와도 안 틀리는 양방향 옵션이 아닌, 관측 가능한 명제로 바꾸고 언제 확인할지 정해 나중에 피드백해보기 예제</h1>
+<p class="sub">사례: SALP 3Q26 투자자 서한 vs 아시아 GPU 투매·코어위브 CDS 기사</p>
+<p class="note">판정표의 수치와 기준값은 방법을 보여주기 위한 예시입니다.</p>
+
+<h2><span class="n">1</span>왜 관측 가능한 명제인가</h2>
+<div class="card">
+<h4>양방향 옵션 문장의 한계</h4>
+<ul>
+<li>어떤 결과가 나와도 맞는 문장 → 나중에 채점할 수 없음</li>
+<li>채점이 없으면 맞힌 판단과 운으로 맞은 판단을 구분할 수 없음</li>
+<li>결과적으로 같은 실수를 반복하고 판단 실력이 정체됨</li>
+</ul>
+</div>
+<div class="formula">관측 가능한 명제 = <b>관측 지표</b> + <b>기준값</b>(양쪽 승리 조건) + <b>판정일</b></div>
+<ul>
+<li>판정일에 맞고 틀림이 기록됨 → 틀린 지점을 확인하고 모델을 수정할 수 있음</li>
+<li>명제를 적는 순간 자기 논리의 허점이 드러남(4장의 자기 교정 기록)</li>
+</ul>
+<p><strong>전체 절차</strong></p>
+<ol class="flow">
+<li>진단</li><li>검산</li><li>공통 변수</li><li>관측 명제</li><li>결합 판정표</li><li>수정 문장</li><li>판정일 채점·모델 수정</li>
+</ol>
+
+<h2><span class="n">2</span>사례 입력</h2>
+<div class="card">
+<h4>리서치 1 · 아시아 GPU 투매와 대출시장 경색 <span class="note">(Bloomberg·ZeroHedge, 2026-11)</span></h4>
+<ul>
+<li>미국의 원격 접근 규정 → 중국 고객용 아시아 GPU 26만~40만 장이 2027-02-17까지 새 임차인 필요</li>
+<li>B300 임대지수 시간당 7.72달러 → 7.19달러, 매물 2배·매수 요청 절반</li>
+<li>동남아 데이터센터 대출 동결, 코어위브 CDS 5년물 1,314bp(5년 부도확률 약 68%)</li>
+</ul>
+</div>
+<div class="card">
+<h4>리서치 2 · Situational Awareness LP(아셴브레너 운용사) 3Q26 투자자 서한</h4>
+<ul>
+<li>오픈AI와 앤트로픽 합산 ARR 2027년 말 1조 달러 이상(바이사이드 2,000억~3,000억 달러)</li>
+<li>단위 컴퓨팅당 가치 상승, 스팟 가격 2026년 중반 kWh당 약 4달러(47~49행)</li>
+<li>네오클라우드는 스팟 가격 상승의 혜택 대상(53행)</li>
+</ul>
+</div>
+<div class="quote">
+<span class="lab">피드백하려던 원래 문장</span>
+“CDS 프리미엄 수치만 보면 아셴브레너랑 둘 중에 한 명은 틀렸다고 보이는데, 금융시장의 뷰와 OAI 연구원 출신 중 누구의 뷰가 맞을 지도 나중에 지켜볼만 하겠네요!”
+</div>
+
+<h2><span class="n">3</span>단계별 전환 과정</h2>
+
+<h3><span class="step">1</span>진단: 이 문장은 채점 가능한가</h3>
+<p><span class="verdict">판정: 양방향 옵션</span></p>
+<ul>
+<li>“나중에 지켜볼만” → 기한과 기준이 없음</li>
+<li>“둘 중 한 명은 틀렸다” → 두 견해가 같은 변수를 다투는지 확인하지 않음
+<ul><li>CDS는 코어위브의 신용 가격, 서한은 연구소 매출 전망 → 다른 변수라면 둘 다 맞을 수 있음(거짓 이분법)</li></ul></li>
+</ul>
+
+<h3><span class="step">2</span>검산: 근거 숫자는 성립하는가</h3>
+<div class="tw"><table>
+<thead><tr><th>항목</th><th>검산</th><th>판정</th></tr></thead>
+<tbody>
+<tr><td>CDS 1,314bp → 5년 부도확률 68%</td><td>연 부도율 ≈ 스프레드 ÷ (1 − 회수율). 회수율 40% 가정 시 연 21.9%, 5년 누적 66.5%</td><td>통과. 위험 프리미엄 포함으로 실제 확률보다 높음</td></tr>
+<tr><td>GPU 26만~40만 장</td><td>0.5~0.75GW ÷ 장당 약 1.9kW(시설 포함)</td><td>통과</td></tr>
+<tr><td>재임대료 연 170억~250억 달러</td><td>장수 × 7.19달러 × 8,760시간 = 164억~252억 달러</td><td>통과. 가동률 100% 가정의 상한</td></tr>
+<tr><td>앤트로픽 1GW당 매출 237억 달러</td><td>237억 ÷ 87.6억 kWh ≈ kWh당 2.7달러, 추론 매출 11달러 대비 약 25%</td><td>통과. 스팟 수요 논리는 추론용에 한정</td></tr>
+</tbody></table></div>
+<p>검산 통과는 ‘가능’일 뿐 ‘참’이 아닙니다 → 다음 단계에서 관측 명제로 전환합니다.</p>
+
+<h3><span class="step">3</span>공통 변수: 두 견해가 정면으로 부딪히는 숫자</h3>
+<div class="clash">
+<div><span class="note">시장: B300 시간당 7.19달러 ÷ 장당 1.9kW</span><strong class="mkt">≈ $3.8/kWh</strong></div>
+<div class="vs">↔</div>
+<div><span class="note">SALP 서한 스팟 가격</span><strong class="ash">≈ $4/kWh</strong></div>
+</div>
+<ul>
+<li>같은 단위로 맞추면 같은 변수 → 서한은 상승, 시장 가격은 하락 중</li>
+<li>서한 53행(네오클라우드 혜택)과 CDS도 정면 충돌</li>
+</ul>
+
+<h3><span class="step">4</span>관측 명제</h3>
+<div class="tw"><table>
+<thead><tr><th>명제</th><th>관측 지표</th><th class="ash">아셴브레너 승</th><th class="mkt">시장 승</th><th>판정일</th></tr></thead>
+<tbody>
+<tr><td><b>P1</b></td><td>최신 세대 GPU 스팟 가격(kWh당 환산, 현재 약 3.8달러)</td><td class="num">≥ 4.0달러</td><td class="num">≤ 3.4달러</td><td class="num">중간 2027-03-31<br>판정 2027-06-30</td></tr>
+<tr><td><b>P2</b></td><td>오픈AI와 앤트로픽 합산 ARR 공개치</td><td class="num">≥ 6,000억 달러</td><td class="num">≤ 3,000억 달러</td><td class="num">중간 2027-06-30<br>판정 2027-12-31</td></tr>
+<tr><td><b>P3</b></td><td>코어위브 신용사건 여부와 CDS 5년물</td><td>신용사건 없이 700bp 미만</td><td>신용사건 또는 1,314bp 이상 유지</td><td class="num">판정 2027-12-31</td></tr>
+</tbody></table></div>
+<ul>
+<li>기준값은 글 속 숫자(10월 고점, 바이사이드 전망, 현재 스프레드)에서 도출</li>
+<li>5년 부도확률은 확인에 5년이 걸림 → 1년 단위(연 약 20%)로 잘라 판정 가능하게 전환</li>
+</ul>
+
+<h3><span class="step">5</span>결합 판정표 (P2 × P3)</h3>
+<div class="matrix">
+<div class="h">P2 \ P3</div><div class="h">코어위브 안정</div><div class="h">코어위브 신용사건</div>
+<div class="h">SALP 매출 달성</div>
+<div class="c a"><b class="ash">아셴브레너 승</b>매출과 스팟 가격 상승이 네오클라우드로 전달</div>
+<div class="c"><b>절반만 맞음</b>매출 논리는 맞음, 네오클라우드 혜택 논리는 틀림</div>
+<div class="h">바이사이드 수준</div>
+<div class="c"><b>둘 다 빗나감</b>매출 논리 틀림, 신용 우려 과도</div>
+<div class="c m"><b class="mkt">시장 승</b>공급 과잉과 신용 경색</div>
+</div>
+<p><strong>아셴브레너 직접 반증 조건:</strong> P2는 SALP 쪽, P1은 시장 쪽 → “매출이 늘면 단위 컴퓨팅 가치와 스팟 가격도 상승”이라는 서한 핵심 논리의 붕괴</p>
+
+<h3><span class="step">6</span>수정한 피드백 문장</h3>
+<div class="quote good">
+<span class="lab">채점 가능한 문장</span>
+CDS 1,314bp(5년 부도확률 약 67%)는 아셴브레너 서한의 ‘네오클라우드가 스팟 가격 상승의 혜택을 본다’는 전망과 정면으로 부딪힙니다. <mark>최신 세대 GPU 스팟 가격(현재 kWh당 약 3.8달러)이 2027년 6월 말 4.0달러 이상이면 아셴브레너, 3.4달러 이하이면 시장</mark>이 맞았다고 보겠습니다. 연구소 매출은 서한 전망대로 가는데 <mark>2027년 안에 코어위브가 신용사건을 겪는다면, 매출 전망은 맞고 네오클라우드 논리는 틀린 것</mark>으로 판정하겠습니다.
+</div>
+
+<h2><span class="n">4</span>자기 교정 기록: 명제를 적어야 오류가 보인다</h2>
+<div class="tw"><table>
+<thead><tr><th>차수</th><th>처음 판정</th><th>발견한 문제</th><th>수정</th></tr></thead>
+<tbody>
+<tr><td><b>1차</b></td><td>매출 달성 + 코어위브 신용사건 = “둘 다 맞음”</td><td>서한 53행은 2027년 네오클라우드 혜택을 명시. 69행(물리 자산 가치 하락)은 장기 전망이라 단기 판정의 핑계가 될 수 없음</td><td>“절반만 맞음”으로 수정 → CDS와 서한이 정면 충돌하는 지점 확보</td></tr>
+<tr><td><b>2차</b></td><td>P1 = B300 임대지수, 보조 지표 H100 선도곡선</td><td>특정 칩 가격은 다음 세대 출시 시 하락 → 칩 감가가 단위 가치 하락으로 오인될 위험. 아셴브레너가 맞아도 시장 승 판정이 나오는 구조</td><td>최신 세대 kWh당 가격으로 교체, H100 지표 삭제</td></tr>
+</tbody></table></div>
+<div class="card">
+<h4>교훈</h4>
+<ul>
+<li>두 오류 모두 명제와 기준값을 숫자로 적은 뒤에야 발견</li>
+<li>“지켜볼만”으로 남겼다면 2027년에 어떤 결과가 나와도 오류 자체가 보이지 않음</li>
+<li><strong>틀린 명제는 고칠 수 있지만 적지 않은 명제는 고칠 수 없음</strong></li>
+</ul>
+</div>
+
+<h2><span class="n">5</span>투자 실력으로 이어지는 방식</h2>
+<h3>명제마다 본인 확률 기재 → 판정일 채점</h3>
+<div class="brier">브라이어 점수 = (기재 확률 − 결과)² · 결과: 맞음 1, 틀림 0 · 낮을수록 좋음</div>
+<ul>
+<li>예: P1 시장 승에 70% 기재 → 시장 승이면 (0.7 − 1)² = <b>0.09</b>, 아셴브레너 승이면 <b>0.49</b></li>
+<li>명제가 쌓이면 70% 기재 명제의 실제 적중률이 70% 근처인지 확인 가능(보정)</li>
+</ul>
+<h3>판정일 일정 관리</h3>
+<ul>
+<li>중간 확인일에 방향 점검, 판정일에 채점과 원인 기록</li>
+<li>틀린 명제는 “어느 가정이 깨졌는가” 한 줄 기록 → 다음 모델 수정에 반영</li>
+</ul>
+<h3>반복 가능한 점검 질문</h3>
+<ul class="checklist">
+<li>이 문장은 어떤 결과에도 맞는가</li>
+<li>두 견해는 같은 변수를 다투는가, 같은 단위로 환산하면 부딪히는가</li>
+<li>관측 지표가 다른 효과(세대 감가 등)에 오염되지 않았는가</li>
+<li>원문의 단기 전망과 장기 전망을 구분했는가</li>
+<li>판정일이 확인 가능한 기간 안에 있는가</li>
+</ul>
+
+<footer>
+본 자료는 관측 가능한 명제로 판단을 기록하는 방법을 보여주기 위한 예제입니다. 판정표의 지표·기준값·판정일은 예시이며 투자 권유가 아닙니다.<br>
+출처: Situational Awareness LP 3Q26 투자자 서한, Bloomberg·ZeroHedge(2026-11) 보도에 인용된 Liquid Compute·Goldman Sachs 수치.
+</footer>
+</main>
+</body>
+</html>
