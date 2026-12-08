@@ -2,7 +2,7 @@
   {
     "path": "ftnt-dcf/",
     "title": "포티넷 시나리오 DCF",
-    "description": "해자 가설(P1 시장 위치·P2 경쟁 위치)로 나눈 다섯 시나리오의 주당가치 분포, 확률가중 적정가, 민감도, 반증 신호",
+    "description": "해자 가설과 월가 리포트(BofA·Scotiabank·JPMorgan 등)로 나눈 아홉 시나리오의 주당가치 분포, 확률가중 적정가, 민감도, 반증 신호",
     "category": "밸류에이션",
     "date": "2026-12-08",
     "log": "https://github.com/eetlkeu-pixel/io/blob/main/ftnt-dcf/LOG.md"
