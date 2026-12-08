@@ -24,20 +24,30 @@ a.item:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .d{color:var(--mute);font-size:15px;margin:4px 0 0}
 .m{color:var(--mute);font-size:13px;margin-top:8px}
 .empty{color:var(--mute)}
+h2{font-size:15px;font-weight:700;color:var(--mute);margin:36px 0 12px}
+h2:first-child{margin-top:0}
+.b{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:2px}
+.m a{color:var(--mute)}
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1>공개 페이지 모음</h1>
-  <p class="sub">직접 만든 페이지들을 모아 둔 곳입니다.</p>
-  <ul id="list"><li class="empty">불러오는 중…</li></ul>
+  <p class="sub">직접 만든 계산기와 글을 모아 둔 곳입니다. 별도 저장소 표시는 자동 갱신 등으로 따로 운영하는 페이지입니다.</p>
+  <div id="list"><p class="empty">불러오는 중…</p></div>
 </main>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ORDER=["밸류에이션","매크로·금리","리서치 방법론","글·만화","기타"];
 fetch("pages.json",{cache:"no-store"}).then(r=>r.json()).then(pages=>{
-  pages.sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  document.getElementById("list").innerHTML=pages.length?pages.map(p=>`<li><a class="item" href="${esc(p.path)}"><p class="t">${esc(p.title)}</p>${p.description?`<p class="d">${esc(p.description)}</p>`:""}${p.date?`<div class="m">${esc(p.date)}</div>`:""}</a></li>`).join(""):`<li class="empty">아직 페이지가 없습니다.</li>`;
-}).catch(()=>{document.getElementById("list").innerHTML=`<li class="empty">목록을 불러오지 못했습니다.</li>`});
+  const el=document.getElementById("list");
+  if(!pages.length){el.innerHTML=`<p class="empty">아직 페이지가 없습니다.</p>`;return}
+  const g={};pages.forEach(p=>{const c=ORDER.includes(p.category)?p.category:"기타";(g[c]=g[c]||[]).push(p)});
+  el.innerHTML=ORDER.filter(c=>g[c]).map(c=>`<h2>${esc(c)}</h2><ul>${g[c].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(p=>{
+    const href=p.url||p.path, badges=(p.repo?`<span class="b">별도 저장소</span>`:"")+(p.auto?`<span class="b">${esc(p.auto)}</span>`:"");
+    const meta=[p.date?esc(p.date):"",p.log?`<span>가설 변경 기록 LOG.md</span>`:""].filter(Boolean).join(" · ");
+    return `<li><a class="item" href="${esc(href)}"><p class="t">${esc(p.title)}${badges}</p>${p.description?`<p class="d">${esc(p.description)}</p>`:""}${meta?`<div class="m">${meta}</div>`:""}</a></li>`}).join("")}</ul>`).join("");
+}).catch(()=>{document.getElementById("list").innerHTML=`<p class="empty">목록을 불러오지 못했습니다.</p>`});
 </script>
 </body>
 </html>

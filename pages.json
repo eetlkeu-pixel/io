@@ -1,20 +1,64 @@
 [
   {
+    "path": "ftnt-dcf/",
+    "title": "포티넷 시나리오 DCF",
+    "description": "해자 가설(P1 시장 위치·P2 경쟁 위치)로 나눈 다섯 시나리오의 주당가치 분포, 확률가중 적정가, 민감도, 반증 신호",
+    "category": "밸류에이션",
+    "date": "2026-12-08",
+    "log": "https://github.com/eetlkeu-pixel/io/blob/main/ftnt-dcf/LOG.md"
+  },
+  {
+    "url": "https://eetlkeu-pixel.github.io/kospi-dcf/",
+    "title": "코스피 사이클 DCF",
+    "description": "반도체 업사이클 이익과 정상 이익을 나눠 할인한 코스피 적정 지수와 내러티브별 분포",
+    "category": "밸류에이션",
+    "date": "2026-11-18",
+    "repo": "kospi-dcf"
+  },
+  {
+    "url": "https://eetlkeu-pixel.github.io/koreanair/",
+    "title": "한진칼·대한항공 시총 비율",
+    "description": "한진칼 ÷ 대한항공 시가총액 비율 추이와 비율별 한진칼 가격 계산기",
+    "category": "밸류에이션",
+    "date": "2026-12-08",
+    "repo": "koreanair",
+    "auto": "평일 종가 자동 갱신"
+  },
+  {
+    "url": "https://eetlkeu-pixel.github.io/ktb10y/",
+    "title": "국고채 3·10년 요인 계산기",
+    "description": "기대인플레·중립금리·텀프리미엄·정책괴리 요인으로 적정금리와 포지션 손익 계산",
+    "category": "매크로·금리",
+    "date": "2026-12-08",
+    "repo": "ktb10y",
+    "auto": "평일 금리 자동 갱신"
+  },
+  {
+    "path": "observable-propositions/",
+    "title": "어떤 결과가 나와도 안 틀리는 양방향옵션이 아닌, 내가 관측가능한 명제로 바꾸고 언제 확인할지를 정하고 나중에 피드백해보기 예제",
+    "description": "CDS 기사 vs 아셴브레너 서한 사례로 '지켜볼만하다'는 문장을 관측 지표·기준값·판정일이 있는 명제로 바꾸고 브라이어 점수로 채점하는 방법",
+    "category": "리서치 방법론",
+    "date": "2026-11-30"
+  },
+  {
+    "path": "buffett/",
+    "title": "나는 미국 주식을 산다",
+    "description": "버핏 기고문 페이지 (kospi-dcf 저장소에서 옮김)",
+    "category": "글·만화",
+    "date": "2026-12-08"
+  },
+  {
     "path": "f1-movie/",
     "title": "F1 더 무비 손익 그래프",
     "description": "『F1 더 무비』 일곱 장면을 손익 곡선(취약 vs 안티프래질)으로 다시 그린 페이지",
+    "category": "글·만화",
     "date": "2026-11-27"
   },
   {
     "path": "f1-movie-watch/",
     "title": "영화 한 편, 신념 세 갈래",
     "description": "『F1 더 무비』를 어떻게 볼지 고민하다 사람마다 신념에 따라 다르게 행동하겠다는 생각이 든 8컷 만화",
+    "category": "글·만화",
     "date": "2026-11-27"
-  },
-  {
-    "path": "observable-propositions/",
-    "title": "어떤 결과가 나와도 안 틀리는 양방향옵션이 아닌, 내가 관측가능한 명제로 바꾸고 언제 확인할지를 정하고 나중에 피드백해보기 예제",
-    "description": "CDS 기사 vs 아셴브레너 서한 사례로 '지켜볼만하다'는 문장을 관측 지표·기준값·판정일이 있는 명제로 바꾸고 브라이어 점수로 채점하는 방법",
-    "date": "2026-11-30"
   }
 ]
